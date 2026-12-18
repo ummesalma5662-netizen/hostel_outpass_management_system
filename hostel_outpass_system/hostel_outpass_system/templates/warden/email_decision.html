@@ -1,0 +1,22 @@
+﻿{% extends "base.html" %}
+{% block title %}Confirm Outpass Decision{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 720px; margin: 24px auto;">
+    <div class="card-header">
+        <h2>Confirm {{ 'Approval' if action == 'approve' else 'Rejection' }}</h2>
+    </div>
+
+    <p><strong>Student:</strong> {{ request.student_name }} ({{ request.roll_number }})</p>
+    <p><strong>Reason:</strong> {{ request.reason }}</p>
+    <p><strong>Dates:</strong> {{ request.from_date }} to {{ request.to_date }}</p>
+
+    <form method="post" action="{{ url_for('warden.email_decision', token=token, action=action) }}">
+        <label for="remarks">{{ 'Approval note' if action == 'approve' else 'Denial reason' }} (optional)</label>
+        <input type="text" id="remarks" name="remarks" placeholder="Enter remarks">
+        <button type="submit" class="btn {{ 'btn-success' if action == 'approve' else 'btn-danger' }}" style="margin-top: 12px;">
+            {{ 'Approve & Send Outpass' if action == 'approve' else 'Reject Request' }}
+        </button>
+    </form>
+</div>
+{% endblock %}

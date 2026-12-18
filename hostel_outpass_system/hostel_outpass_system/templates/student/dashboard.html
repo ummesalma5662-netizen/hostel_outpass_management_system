@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2>Welcome, {{ student.name }}</h2>
+            <div class="muted">
+                Roll No: <strong>{{ student.roll_number }}</strong> |
+                {{ student.course }} - {{ student.branch }} |
+                Class: {{ student.student_class }} ({{ student.year }}, Sec {{ student.section }})
+            </div>
+        </div>
+        <div class="portal-actions" style="margin-top:0;">
+            <a href="{{ url_for('student.apply_outpass') }}" class="btn btn-primary">Apply Outpass</a>
+            <a href="{{ url_for('student.profile') }}" class="btn btn-secondary">Edit Profile</a>
+        </div>
+    </div>
+</div>
+
+<div class="grid-4">
+    <div class="stat-card">
+        <div class="stat-label">Total Applied</div>
+        <div class="stat-value">{{ stats.total }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Pending</div>
+        <div class="stat-value" style="color: var(--warning);">{{ stats.pending }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Approved</div>
+        <div class="stat-value" style="color: var(--success);">{{ stats.approved }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Rejected Requests</div>
+        <div class="stat-value" style="color: var(--danger);">{{ stats.rejected }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Email Alerts</div>
+        <div class="stat-value">{{ email_count }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Recent Outpass Requests</h3>
+        <a href="{{ url_for('student.history') }}" class="btn btn-outline btn-sm">View Full History</a>
+    </div>
+    {% if requests %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Applied Date</th>
+                        <th>Warden</th>
+                        <th>From - To</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Outpass</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for req in requests %}
+                    <tr>
+                        <td>{{ req.applied_at[:10] }}</td>
+                        <td>{{ req.warden_name }} ({{ req.warden_block }})</td>
+                        <td>{{ req.from_date }} to {{ req.to_date }}</td>
+                        <td>{{ req.reason }}</td>
+                        <td><span class="badge badge-{{ req.status }}">{{ req.status }}</span></td>
+                        <td>
+                            {% if req.status == 'Approved' %}
+                                <a href="{{ url_for('student.view_outpass', request_id=req.id) }}" class="btn btn-success btn-sm">View Pass</a>
+                                <a href="{{ url_for('student.download_outpass_pdf', request_id=req.id) }}" class="btn btn-outline btn-sm">PDF</a>
+                            {% elif req.status == 'Rejected' %}
+                                <span class="muted">{{ req.warden_remarks or 'Denied' }}</span>
+                            {% else %}
+                                <span class="muted">Awaiting warden</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">You haven't applied for any outpass yet. Click <strong>Apply Outpass</strong> to submit a request.</p>
+    {% endif %}
+</div>
+{% endblock %}

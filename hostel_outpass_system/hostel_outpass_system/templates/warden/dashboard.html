@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Warden Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2>Warden Dashboard - {{ warden.name }}</h2>
+            <div class="muted">
+                Block: <strong>{{ warden.block }}</strong> |
+                Mobile: {{ warden.mobile_number }} |
+                Email: {{ warden.email }}
+            </div>
+        </div>
+        <a href="{{ url_for('warden.history') }}" class="btn btn-outline">View History</a>
+    </div>
+</div>
+
+<div class="grid-4">
+    <div class="stat-card">
+        <div class="stat-label">Total Received</div>
+        <div class="stat-value">{{ stats.total }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Pending Action</div>
+        <div class="stat-value" style="color: var(--warning);">{{ stats.pending }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Approved</div>
+        <div class="stat-value" style="color: var(--success);">{{ stats.approved }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Rejected</div>
+        <div class="stat-value" style="color: var(--danger);">{{ stats.rejected }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Pending Outpass Requests</h3>
+        <span class="muted">Approving automatically generates the outpass and emails the student.</span>
+    </div>
+
+    {% if pending_requests %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Academic Info</th>
+                        <th>Dates</th>
+                        <th>Reason</th>
+                        <th>Parent Phone</th>
+                        <th>Decision</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for req in pending_requests %}
+                    <tr>
+                        <td>
+                            <strong>{{ req.student_name }}</strong><br>
+                            <span class="muted">{{ req.roll_number }}</span><br>
+                            <span class="muted">{{ req.student_email }}</span>
+                        </td>
+                        <td>
+                            {{ req.course }} - {{ req.branch }}<br>
+                            <span class="muted">{{ req.student_class }}, {{ req.year }}, Sec {{ req.section }}</span>
+                        </td>
+                        <td>
+                            <strong>From:</strong> {{ req.from_date }}<br>
+                            <strong>To:</strong> {{ req.to_date }}<br>
+                            <span class="muted">Applied: {{ req.applied_at[:10] }}</span>
+                        </td>
+                        <td>{{ req.reason }}</td>
+                        <td>{{ req.parent_phone }}</td>
+                        <td>
+                            <div class="action-stack">
+                                <form method="post" action="{{ url_for('warden.decide_request', request_id=req.id, action='approve') }}">
+                                    <input type="text" name="remarks" placeholder="Approval note (optional)" style="width:100%; margin-bottom:4px;">
+                                    <button type="submit" class="btn btn-success btn-sm" style="width:100%;">Approve &amp; Send Outpass</button>
+                                </form>
+                                <form method="post" action="{{ url_for('warden.decide_request', request_id=req.id, action='reject') }}">
+                                    <input type="text" name="remarks" placeholder="Denial reason (optional)" style="width:100%; margin-bottom:4px;">
+                                    <button type="submit" class="btn btn-danger btn-sm" style="width:100%;">Reject Request</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No pending outpass requests assigned to you right now.</p>
+    {% endif %}
+</div>
+{% endblock %}

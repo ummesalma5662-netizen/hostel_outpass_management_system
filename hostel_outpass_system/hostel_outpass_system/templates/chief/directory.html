@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Wardens & Students Directory{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>Registered Wardens ({{ wardens|length }})</h2>
+        <a href="{{ url_for('chief.dashboard') }}" class="btn btn-secondary btn-sm">Back to Dashboard</a>
+    </div>
+    {% if wardens %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Block</th>
+                        <th>Email</th>
+                        <th>Mobile</th>
+                        <th>Address</th>
+                        <th>Requests (Approved)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for w in wardens %}
+                    <tr>
+                        <td><strong>{{ w.name }}</strong></td>
+                        <td>{{ w.block }}</td>
+                        <td>{{ w.email }}</td>
+                        <td>{{ w.mobile_number }}</td>
+                        <td>{{ w.address }}</td>
+                        <td>{{ w.total_requests }} ({{ w.approved_requests }})</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No wardens registered yet.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Registered Students ({{ students|length }})</h2>
+    </div>
+    {% if students %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Roll Number</th>
+                        <th>Name</th>
+                        <th>Course &amp; Branch</th>
+                        <th>Class / Year / Section</th>
+                        <th>Email</th>
+                        <th>Outpasses Applied</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for s in students %}
+                    <tr>
+                        <td><strong>{{ s.roll_number }}</strong></td>
+                        <td>{{ s.name }}</td>
+                        <td>{{ s.course }} - {{ s.branch }}</td>
+                        <td>{{ s.student_class }} / {{ s.year }} / Sec {{ s.section }}</td>
+                        <td>{{ s.email }}</td>
+                        <td>{{ s.total_requests }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No students registered yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

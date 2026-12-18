@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Chief Warden History{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>Complete Outpass History (All Wardens &amp; Students)</h2>
+        <a href="{{ url_for('chief.dashboard') }}" class="btn btn-secondary btn-sm">Back to Dashboard</a>
+    </div>
+    {% if requests %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Code / ID</th>
+                        <th>Applied</th>
+                        <th>Student</th>
+                        <th>Assigned Warden</th>
+                        <th>From - To</th>
+                        <th>Status</th>
+                        <th>Approved By</th>
+                        <th>Decision Time</th>
+                        <th>Pass</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for req in requests %}
+                    <tr>
+                        <td>{{ req.outpass_code or ('#' ~ req.id) }}</td>
+                        <td>{{ req.applied_at }}</td>
+                        <td>{{ req.student_name }} ({{ req.roll_number }})</td>
+                        <td>{{ req.warden_name }} ({{ req.warden_block }})</td>
+                        <td>{{ req.from_date }} to {{ req.to_date }}</td>
+                        <td><span class="badge badge-{{ req.status }}">{{ req.status }}</span></td>
+                        <td>{{ req.approved_by_warden_name or '-' }}</td>
+                        <td>{{ req.decision_at or '-' }}</td>
+                        <td>
+                            {% if req.status == 'Approved' %}
+                                <a href="{{ url_for('student.view_outpass', request_id=req.id) }}" class="btn btn-success btn-sm">View</a>
+                            {% else %}
+                                <span class="muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No outpass history recorded yet.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Notification Email Audit Log</h3>
+    </div>
+    {% if email_logs %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sent At</th>
+                        <th>Student</th>
+                        <th>Recipient Email</th>
+                        <th>Subject</th>
+                        <th>Delivery Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for log in email_logs %}
+                    <tr>
+                        <td>{{ log.sent_at }}</td>
+                        <td>{{ log.student_name }} ({{ log.roll_number }})</td>
+                        <td>{{ log.recipient_email }}</td>
+                        <td>{{ log.subject }}</td>
+                        <td>{{ log.delivery_status }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No emails have been triggered yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

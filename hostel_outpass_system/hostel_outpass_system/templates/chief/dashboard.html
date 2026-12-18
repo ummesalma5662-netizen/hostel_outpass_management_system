@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Chief Warden Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2>Chief Warden Dashboard</h2>
+            <div class="muted">Full visibility of all student outpass requests, warden decisions, and generated outpasses.</div>
+        </div>
+        <div class="portal-actions" style="margin-top:0;">
+            <a href="{{ url_for('chief.history') }}" class="btn btn-outline">Full History &amp; Emails</a>
+            <a href="{{ url_for('chief.directory') }}" class="btn btn-secondary">Wardens &amp; Students</a>
+        </div>
+    </div>
+</div>
+
+<div class="grid-4">
+    <div class="stat-card">
+        <div class="stat-label">Total Requests</div>
+        <div class="stat-value">{{ stats.total }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Pending</div>
+        <div class="stat-value" style="color: var(--warning);">{{ stats.pending }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Approved Passes</div>
+        <div class="stat-value" style="color: var(--success);">{{ stats.approved }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Rejected Passes</div>
+        <div class="stat-value" style="color: var(--danger);">{{ stats.rejected }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Wardens / Students</div>
+        <div class="stat-value">{{ warden_count }} / {{ student_count }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>All Outpass Requests &amp; Issued Passes</h3>
+    </div>
+
+    <form method="get" class="filter-bar">
+        <div class="form-group">
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                {% for st in ['All', 'Pending', 'Approved', 'Rejected'] %}
+                    <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="warden_id">Warden</label>
+            <select id="warden_id" name="warden_id">
+                <option value="All">All Wardens</option>
+                {% for w in wardens %}
+                    <option value="{{ w.id }}" {% if warden_filter == (w.id|string) %}selected{% endif %}>{{ w.name }} ({{ w.block }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group" style="flex:1;">
+            <label for="q">Search</label>
+            <input type="text" id="q" name="q" value="{{ search_q }}" placeholder="Student name, roll no, reason, or warden...">
+        </div>
+        <div>
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="{{ url_for('chief.dashboard') }}" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
+    {% if requests %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID / Date</th>
+                        <th>Student</th>
+                        <th>Course / Branch / Class</th>
+                        <th>Reason</th>
+                        <th>From - To</th>
+                        <th>Parent Phone</th>
+                        <th>Warden (Block)</th>
+                        <th>Status</th>
+                        <th>Outpass</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for req in requests %}
+                    <tr>
+                        <td>#{{ req.id }}<br><span class="muted">{{ req.applied_at[:10] }}</span></td>
+                        <td><strong>{{ req.student_name }}</strong><br><span class="muted">{{ req.roll_number }}</span></td>
+                        <td>{{ req.course }} - {{ req.branch }}<br><span class="muted">{{ req.student_class }}, {{ req.year }}, Sec {{ req.section }}</span></td>
+                        <td>{{ req.reason }}</td>
+                        <td>{{ req.from_date }}<br>to {{ req.to_date }}</td>
+                        <td>{{ req.parent_phone }}</td>
+                        <td>{{ req.warden_name }}<br><span class="muted">{{ req.warden_block }}</span></td>
+                        <td><span class="badge badge-{{ req.status }}">{{ req.status }}</span></td>
+                        <td>
+                            {% if req.status == 'Approved' %}
+                                <a href="{{ url_for('student.view_outpass', request_id=req.id) }}" class="btn btn-success btn-sm">View Pass</a>
+                                <a href="{{ url_for('student.download_outpass_pdf', request_id=req.id) }}" class="btn btn-outline btn-sm">PDF</a>
+                            {% else %}
+                                <span class="muted">{{ req.warden_remarks or '-' }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No outpass records match the selected filters.</p>
+    {% endif %}
+</div>
+{% endblock %}

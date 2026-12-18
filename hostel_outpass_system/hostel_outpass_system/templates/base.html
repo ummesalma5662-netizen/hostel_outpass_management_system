@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hostel Outpass Management System{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<nav class="navbar no-print">
+    <div class="navbar-inner">
+        <a href="{{ url_for('auth.index') }}" class="brand">Hostel Outpass System</a>
+        <div class="nav-links">
+            {% if session.get('role') == 'student' %}
+                <span class="role-pill">Student: {{ session.get('user_name') }}</span>
+                <a href="{{ url_for('student.dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('student.apply_outpass') }}">Apply Outpass</a>
+                <a href="{{ url_for('student.profile') }}">Profile</a>
+                <a href="{{ url_for('student.history') }}">History</a>
+                <a href="{{ url_for('student.emails') }}">Mail Inbox</a>
+                <a href="{{ url_for('auth.logout') }}">Logout</a>
+            {% elif session.get('role') == 'warden' %}
+                <span class="role-pill">Warden: {{ session.get('user_name') }}</span>
+                <a href="{{ url_for('warden.dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('warden.history') }}">History</a>
+                <a href="{{ url_for('warden.profile') }}">Profile</a>
+                <a href="{{ url_for('warden.emails') }}">Mail Inbox</a>
+                <a href="{{ url_for('auth.logout') }}">Logout</a>
+            {% elif session.get('role') == 'chief_warden' %}
+                <span class="role-pill">Chief Warden: {{ session.get('user_name') }}</span>
+                <a href="{{ url_for('chief.dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('chief.history') }}">History &amp; Emails</a>
+                <a href="{{ url_for('chief.directory') }}">Wardens &amp; Students</a>
+                <a href="{{ url_for('auth.logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('auth.student_login') }}">Student Login</a>
+                <a href="{{ url_for('auth.warden_login') }}">Warden Login</a>
+                <a href="{{ url_for('auth.chief_login') }}">Chief Warden Login</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-list no-print">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

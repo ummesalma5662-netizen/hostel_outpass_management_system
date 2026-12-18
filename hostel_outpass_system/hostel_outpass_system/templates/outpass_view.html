@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}OUTPASS - {{ outpass.outpass_code or ('OP-' ~ outpass.id) }}{% endblock %}
+
+{% block content %}
+<div class="no-print" style="max-width: 720px; margin: 0 auto 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;">
+    <a href="{{ url_for('auth.redirect_dashboard') }}" class="btn btn-secondary btn-sm">Back to Dashboard</a>
+    <div>
+        <a href="{{ url_for('student.download_outpass_pdf', request_id=outpass.id) }}" class="btn btn-primary btn-sm">Download PDF</a>
+        <button onclick="window.print()" class="btn btn-outline btn-sm">Print Outpass</button>
+    </div>
+</div>
+
+<div class="outpass-sheet">
+    <div class="outpass-banner">
+        <h1>OUTPASS</h1>
+        <p>Hostel Outpass Management System — Official Approved Pass</p>
+    </div>
+    <div class="outpass-body">
+        <div class="outpass-meta">
+            <div><strong>Outpass No:</strong> {{ outpass.outpass_code or ('OP-' ~ outpass.id) }}</div>
+            <span class="badge badge-Approved">APPROVED</span>
+        </div>
+
+        <table class="outpass-table">
+            <tbody>
+                <tr>
+                    <td>Date</td>
+                    <td>{{ (outpass.decision_at or outpass.applied_at)[:10] }}</td>
+                </tr>
+                <tr>
+                    <td>Name</td>
+                    <td>{{ outpass.student_name }} ({{ outpass.roll_number }})</td>
+                </tr>
+                <tr>
+                    <td>Student Address</td>
+                    <td style="white-space: pre-wrap;">{{ outpass.student_address or 'Not provided' }}</td>
+                </tr>
+                <tr>
+                    <td>Class</td>
+                    <td>{{ outpass.student_class }}</td>
+                </tr>
+                <tr>
+                    <td>Year</td>
+                    <td>{{ outpass.year }}</td>
+                </tr>
+                <tr>
+                    <td>Section</td>
+                    <td>{{ outpass.section }}</td>
+                </tr>
+                <tr>
+                    <td>Branch</td>
+                    <td>{{ outpass.branch }}</td>
+                </tr>
+                <tr>
+                    <td>Course</td>
+                    <td>{{ outpass.course }}</td>
+                </tr>
+                <tr>
+                    <td>Reason</td>
+                    <td>{{ outpass.reason }}</td>
+                </tr>
+                <tr>
+                    <td>From</td>
+                    <td>{{ outpass.from_date }}</td>
+                </tr>
+                <tr>
+                    <td>To</td>
+                    <td>{{ outpass.to_date }}</td>
+                </tr>
+                <tr>
+                    <td>Parent's Number</td>
+                    <td>{{ outpass.parent_phone }}</td>
+                </tr>
+                <tr>
+                    <td>Approved By</td>
+                    <td>{{ outpass.approved_by_warden_name }} ({{ outpass.warden_block }})</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="outpass-footer">
+            <div class="muted">
+                Generated automatically on approval.<br>
+                Student must carry ID card along with this outpass.
+            </div>
+            <div class="signature-box">
+                <div class="signature-name">{{ outpass.approved_by_warden_name }}</div>
+                <div class="muted">Approved Warden</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

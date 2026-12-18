@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Student Outpass History{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>My Outpass History</h2>
+        <form method="get" class="filter-bar" style="margin-bottom:0;">
+            <div class="form-group">
+                <select name="status" onchange="this.form.submit()">
+                    {% for st in ['All', 'Pending', 'Approved', 'Rejected'] %}
+                        <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>Status: {{ st }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+    </div>
+
+    {% if requests %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Applied Date</th>
+                        <th>Warden</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Reason</th>
+                        <th>Parent Phone</th>
+                        <th>Status</th>
+                        <th>Action / Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for req in requests %}
+                    <tr>
+                        <td>#{{ req.id }}</td>
+                        <td>{{ req.applied_at }}</td>
+                        <td>{{ req.warden_name }} ({{ req.warden_block }})</td>
+                        <td>{{ req.from_date }}</td>
+                        <td>{{ req.to_date }}</td>
+                        <td>{{ req.reason }}</td>
+                        <td>{{ req.parent_phone }}</td>
+                        <td><span class="badge badge-{{ req.status }}">{{ req.status }}</span></td>
+                        <td>
+                            {% if req.status == 'Approved' %}
+                                <a href="{{ url_for('student.view_outpass', request_id=req.id) }}" class="btn btn-success btn-sm">View Outpass</a>
+                                <a href="{{ url_for('student.download_outpass_pdf', request_id=req.id) }}" class="btn btn-outline btn-sm">PDF</a>
+                            {% elif req.status == 'Rejected' %}
+                                <span class="muted">{{ req.warden_remarks or 'Request Denied' }}</span>
+                            {% else %}
+                                <span class="muted">Pending approval</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No outpass records found for the selected filter.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Portal - Hostel Outpass Management System{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Hostel Outpass Management System</h1>
+    <p>Unified digital outpass workflow for Students, Wardens, and the Chief Warden with automatic outpass generation, email notifications, and complete audit history.</p>
+</section>
+
+<div class="grid-3">
+    <div class="card portal-card">
+        <div>
+            <h3>Student Portal</h3>
+            <p class="muted">Register with academic details, log in using your Roll Number and password, edit your profile, apply for an outpass by selecting your warden, and download approved outpasses.</p>
+        </div>
+        <div class="portal-actions">
+            <a href="{{ url_for('auth.student_login') }}" class="btn btn-primary">Student Login</a>
+            <a href="{{ url_for('auth.student_register') }}" class="btn btn-outline">Student Register</a>
+        </div>
+    </div>
+
+    <div class="card portal-card">
+        <div>
+            <h3>Warden Portal</h3>
+            <p class="muted">Register with block and contact details, review outpass requests submitted to you, approve or deny requests with automatic email notification, and view your approval history.</p>
+        </div>
+        <div class="portal-actions">
+            <a href="{{ url_for('auth.warden_login') }}" class="btn btn-primary">Warden Login</a>
+            <a href="{{ url_for('auth.warden_register') }}" class="btn btn-outline">Warden Register</a>
+        </div>
+    </div>
+
+    <div class="card portal-card">
+        <div>
+            <h3>Chief Warden Portal</h3>
+            <p class="muted">Monitor all outpass requests and generated passes across every block and warden, filter system-wide history, and oversee registered wardens and students.</p>
+        </div>
+        <div class="portal-actions">
+            <a href="{{ url_for('auth.chief_login') }}" class="btn btn-primary">Chief Warden Login</a>
+            <a href="{{ url_for('auth.chief_register') }}" class="btn btn-outline">Register Chief Warden</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

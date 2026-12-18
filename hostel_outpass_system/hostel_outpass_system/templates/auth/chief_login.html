@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Chief Warden Login{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper card">
+    <div class="card-header">
+        <h2>Chief Warden Login</h2>
+        <a href="{{ url_for('auth.chief_register') }}" class="muted">Register Chief Warden</a>
+    </div>
+    <form method="post">
+        <div class="form-group">
+            <label for="email">Chief Warden Email</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Login as Chief Warden</button>
+    </form>
+</div>
+{% endblock %}

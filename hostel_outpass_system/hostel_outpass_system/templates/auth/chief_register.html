@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Chief Warden Registration{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper card">
+    <div class="card-header">
+        <h2>Chief Warden Registration</h2>
+        <a href="{{ url_for('auth.chief_login') }}" class="muted">Back to Login</a>
+    </div>
+    <form method="post">
+        <div class="form-group">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" value="{{ form.get('name', '') }}" required>
+        </div>
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" value="{{ form.get('email', '') }}" required>
+        </div>
+        <div class="form-group">
+            <label for="mobile_number">Mobile Number</label>
+            <input type="text" id="mobile_number" name="mobile_number" value="{{ form.get('mobile_number', '') }}">
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        <div class="form-group">
+            <label for="access_code">Chief Warden Access Code</label>
+            <input type="password" id="access_code" name="access_code" placeholder="Default: CHIEF2026" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Register Chief Warden</button>
+    </form>
+</div>
+{% endblock %}

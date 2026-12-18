@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Apply Outpass{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 760px; margin: 0 auto;">
+    <div class="card-header">
+        <h2>Apply for Hostel Outpass</h2>
+        <a href="{{ url_for('student.dashboard') }}" class="btn btn-secondary btn-sm">Back</a>
+    </div>
+
+    {% if not wardens %}
+        <div class="alert alert-warning">
+            No wardens have registered yet. Ask a warden to register first so they appear in the Warden dropdown.
+        </div>
+    {% endif %}
+
+    <form method="post">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="student_name">Name</label>
+                <input type="text" id="student_name" name="student_name" value="{{ form.get('student_name', student.name) }}" required>
+            </div>
+            <div class="form-group">
+                <label for="roll_number">Roll Number</label>
+                <input type="text" id="roll_number" name="roll_number" value="{{ form.get('roll_number', student.roll_number) }}" required>
+            </div>
+            <div class="form-group">
+                <label for="from_date">From Date</label>
+                <input type="date" id="from_date" name="from_date" value="{{ form.get('from_date', '') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="to_date">To Date</label>
+                <input type="date" id="to_date" name="to_date" value="{{ form.get('to_date', '') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="parent_phone">Parent Phone Number</label>
+                <input type="text" id="parent_phone" name="parent_phone" value="{{ form.get('parent_phone', student.parent_phone) }}" placeholder="Enter parent mobile number" required>
+            </div>
+            <div class="form-group">
+                <label for="warden_id">Select Warden</label>
+                <select id="warden_id" name="warden_id" required>
+                    <option value="">-- Choose Registered Warden --</option>
+                    {% for w in wardens %}
+                        <option value="{{ w.id }}" {% if form.get('warden_id') == (w.id|string) %}selected{% endif %}>
+                            {{ w.name }} ({{ w.block }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="reason">Reason for Outpass</label>
+            <textarea id="reason" name="reason" rows="3" placeholder="Describe the reason for leaving the hostel..." required>{{ form.get('reason', '') }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" {% if not wardens %}disabled{% endif %}>Submit Outpass Request</button>
+    </form>
+</div>
+{% endblock %}
