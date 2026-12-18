@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from flask import current_app, g
 from werkzeug.security import generate_password_hash
@@ -6,13 +7,18 @@ from werkzeug.security import generate_password_hash
 def get_db():
     """Return a per-request SQLite connection with row dictionary access."""
     if "db" not in g:
+        db_path = current_app.config["DATABASE_PATH"]
+        parent_dir = os.path.dirname(os.path.abspath(db_path))
+        if parent_dir:
+            os.makedirs(parent_dir, exist_ok=True)
+
         g.db = sqlite3.connect(
-            current_app.config["DATABASE_PATH"],
+            db_path,
             detect_types=sqlite3.PARSE_DECLTYPES,
         )
         g.db.row_factory = sqlite3.Row
         g.db.execute("PRAGMA foreign_keys = ON")
-    return g.db6
+    return g.db
 
 
 def close_db(_error=None):
@@ -137,21 +143,26 @@ def init_db():
             "ALTER TABLE outpass_requests ADD COLUMN student_address TEXT NOT NULL DEFAULT ''"
         )
 
-    existing_chief = db.execute(
-        "SELECT id FROM chief_wardens WHERE email = ?",
-        (current_app.config["DEFAULT_CHIEF_EMAIL"].lower(),),
-    ).fetchone()
-    if not existing_chief:
-        db.execute(
-            """
-            INSERT INTO chief_wardens (name, email, password_hash, mobile_number)
-            VALUES (?, ?, ?, ?)
-            """,
-            (
-                current_app.config["DEFAULT_CHIEF_NAME"],
-                current_app.config["DEFAULT_CHIEF_EMAIL"].lower(),
-                generate_password_hash(current_app.config["DEFAULT_CHIEF_PASSWORD"]),
-                "9000000000",
-            ),
-        )
+    chief_email = (current_app.config.get("DEFAULT_CHIEF_EMAIL") or "").strip().lower()
+    chief_password = current_app.config.get("DEFAULT_CHIEF_PASSWORD") or ""
+    chief_name = current_app.config.get("DEFAULT_CHIEF_NAME") or "Chief Warden"
+
+    if chief_email and chief_password:
+        existing_chief = db.execute(
+            "SELECT id FROM chief_wardens WHERE email = ?",
+            (chief_email,),
+        ).fetchone()
+        if not existing_chief:
+            db.execute(
+                """
+                INSERT INTO chief_wardens (name, email, password_hash, mobile_number)
+                VALUES (?, ?, ?, ?)
+                """,
+                (
+                    chief_name,
+                    chief_email,
+                    generate_password_hash(chief_password),
+                    "9000000000",
+                ),
+            )
     db.commit()
